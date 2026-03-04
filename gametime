@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Simple Dodger Game</title>
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: white;
+  text-align: center;
+  font-family: Arial;
+}
+canvas {
+  background: #111;
+  display: block;
+  margin: auto;
+  border: 2px solid white;
+}
+button {
+  margin: 10px;
+  padding: 8px 16px;
+  font-size: 16px;
+}
+</style>
+</head>
+<body>
+
+<h2>Asteroid Dodger</h2>
+<button onclick="startGame()">Start Game</button>
+<p>Use LEFT and RIGHT arrow keys</p>
+<p>Score: <span id="score">0</span></p>
+
+<canvas id="game" width="600" height="400"></canvas>
+
+<script>
+let canvas = document.getElementById("game");
+let ctx = canvas.getContext("2d");
+
+let player = { x: 275, y: 360, width: 50, height: 20 };
+let asteroids = [];
+let score = 0;
+let gameRunning = false;
+
+function startGame() {
+  player.x = 275;
+  asteroids = [];
+  score = 0;
+  gameRunning = true;
+  document.getElementById("score").textContent = score;
+  requestAnimationFrame(update);
+}
+
+document.addEventListener("keydown", function(e) {
+  if (e.key === "ArrowLeft") player.x -= 20;
+  if (e.key === "ArrowRight") player.x += 20;
+});
+
+function spawnAsteroid() {
+  let size = 20 + Math.random() * 30;
+  asteroids.push({
+    x: Math.random() * (600 - size),
+    y: -size,
+    size: size,
+    speed: 2 + Math.random() * 3
+  });
+}
+
+function update() {
+  if (!gameRunning) return;
+
+  ctx.clearRect(0, 0, 600, 400);
+
+  // Draw player
+  ctx.fillStyle = "cyan";
+  ctx.fillRect(player.x, player.y, player.width, player.height);
+
+  // Spawn randomly
+  if (Math.random() < 0.02) spawnAsteroid();
+
+  // Update asteroids
+  for (let i = asteroids.length - 1; i >= 0; i--) {
+    let a = asteroids[i];
+    a.y += a.speed;
+
+    ctx.fillStyle = "gray";
+    ctx.beginPath();
+    ctx.arc(a.x + a.size/2, a.y + a.size/2, a.size/2, 0, Math.PI*2);
+    ctx.fill();
+
+    // Collision
+    if (
+      a.y + a.size > player.y &&
+      a.x < player.x + player.width &&
+      a.x + a.size > player.x
+    ) {
+      alert("Game Over! Final Score: " + score);
+      gameRunning = false;
+      return;
+    }
+
+    if (a.y > 400) {
+      asteroids.splice(i, 1);
+      score++;
+      document.getElementById("score").textContent = score;
+    }
+  }
+
+  requestAnimationFrame(update);
+}
+</script>
+
+</body>
+</html>
